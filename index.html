@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IT309 F2 Prototype – Exam Registration (Record Decision)</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b2330;--mut:#5b6678;--ac:#1f5fbf;--bd:#d5dbe5;--er:#b3261e;--ok:#17703a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12161d;--card:#1a212c;--tx:#e8ecf2;--mut:#9aa6b8;--ac:#6ea3ff;--bd:#33405280;--er:#ff8a80;--ok:#6fd49a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,Segoe UI,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
+button,select,textarea{font:inherit;color:var(--tx)}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+button.sec{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+button:focus-visible,textarea:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+textarea{width:100%;min-height:80px;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd)}
+.tbl{overflow-x:auto}.badge{padding:2px 8px;border-radius:99px;border:1px solid var(--bd);font-size:.85em}
+.err{color:var(--er);font-weight:600}.ok{color:var(--ok);font-weight:600}.mut{color:var(--mut);font-size:.9em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}fieldset{border:1px solid var(--bd);border-radius:8px;margin:12px 0}
+
+header{padding:14px 24px;gap:12px}
+main{padding:28px 16px}
+.card{padding:24px;margin-bottom:20px}
+h1{font-size:1.5rem;margin:0 0 18px;line-height:1.25}
+p{margin:0 0 14px}
+th,td{padding:12px 10px}
+caption{padding:0 0 10px;text-align:left}
+button{padding:10px 18px}
+.row{gap:14px}
+fieldset{padding:16px 18px 18px;margin:18px 0}
+legend{padding:0 6px;font-weight:600}
+fieldset .row{margin-bottom:14px}
+textarea{margin-top:8px;padding:10px 12px}
+label{display:inline-block}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 28px;margin:18px 0}dt{color:var(--mut)}dd{margin:0}
+.badge{padding:3px 12px;font-weight:600}
+.st-ok{color:var(--ok);border-color:var(--ok);background:rgba(23,112,58,.14)}
+.st-no{color:var(--er);border-color:var(--er);background:rgba(179,38,30,.12)}
+</style></head><body>
+<header><strong>Exam Registration – F2 Prototype (synthetic data)</strong>
+<div class="row"><label for="role">Signed in as:</label>
+<select id="role"><option value="reviewer">Exam Reviewer</option><option value="A1">Applicant: Juan Dela Cruz</option><option value="A2">Applicant: Maria Santos</option><option value="A3">Applicant: Pedro Reyes</option><option value="other">Unauthorized user</option></select></div></header>
+<main id="app" aria-live="polite"></main>
+<script>
+var apps=[
+{ref:"EXM-2026-0001",owner:"A1",name:"Juan Dela Cruz",received:"2026-11-20 09:14",status:"Pending",elig:"Eligible",pay:"Verified (PR-5521)",dup:"No Duplicate Suspected",reason:""},
+{ref:"EXM-2026-0002",owner:"A2",name:"Maria Santos",received:"2026-11-21 13:02",status:"Pending",elig:"Not Verified",pay:"Not Verified",dup:"Suspected",reason:""},
+{ref:"EXM-2026-0003",owner:"A3",name:"Pedro Reyes",received:"2026-11-22 08:40",status:"Approved",elig:"Eligible",pay:"Verified (PR-5530)",dup:"No Duplicate Suspected",reason:""}];
+function stamp(){var n=new Date(),z=function(v){return(v<10?"0":"")+v};return n.getFullYear()+"-"+z(n.getMonth()+1)+"-"+z(n.getDate())+" "+z(n.getHours())+":"+z(n.getMinutes())}
+function sc(x){return x==="Approved"?"st-ok":x==="Rejected"?"st-no":""}
+var S={view:"queue",sel:null,err:"",ok:"",choice:"",reason:""};
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function role(){return $("role").value}
+function find(r){return apps.filter(function(a){return a.ref===r})[0]}
+function go(v,r){S.view=v;if(r)S.sel=r;S.err="";S.ok="";if(v==="detail"){S.choice="";S.reason=""}render()}
+function render(){var h="",R=role();
+ if(R==="other"){h='<div class="card"><h1>Access denied</h1><p class="err">You are not authorized to view examination applications. No application data is shown (R1).</p></div>';$("app").innerHTML=h;return}
+ if(R==="A1"||R==="A2"||R==="A3"){var a=apps.filter(function(o){return o.owner===R})[0];
+  h='<div class="card"><h1>My application status</h1><p class="mut">Signed in as '+a.name+'. Only your own application is shown.</p><dl><dt>Reference number</dt><dd>'+a.ref+'</dd><dt>Status</dt><dd><span class="badge '+sc(a.status)+'">'+a.status+'</span></dd>'+(a.status==="Rejected"?'<dt>Rejection reason</dt><dd>'+esc(a.reason)+'</dd><dt>Examination permit</dt><dd>Not available</dd>':'')+(a.status==="Approved"?'<dt>Examination permit</dt><dd>Available to you</dd>':'')+'</dl>'+(a.status==="Pending"?'<p class="mut">No decision has been recorded yet.</p>':'')+'</div>';
+  $("app").innerHTML=h;return}
+ if(S.view==="queue"){
+  h="";
+  h+='<div class="card"><h1>Pending applications</h1><div class="tbl"><table><caption class="mut">Applications awaiting a decision</caption><thead><tr><th scope="col">Reference</th><th scope="col">Applicant</th><th scope="col">Received</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody>';
+  apps.filter(function(a){return a.status==="Pending"}).forEach(function(a){h+='<tr><td>'+a.ref+'</td><td>'+a.name+'</td><td>'+a.received+'</td><td><span class="badge '+sc(a.status)+'">'+a.status+'</span></td><td><button class="sec" onclick="go(\'detail\',\''+a.ref+'\')" aria-label="Open application '+a.ref+'">Open</button></td></tr>'});
+  h+='</tbody></table></div></div>'}
+ else if(S.view==="detail"){var a=find(S.sel);
+  h="";
+  h+='<div class="card"><p><button class="sec" onclick="go(\'queue\')">← Back to Pending queue</button></p><h1>Application '+a.ref+'</h1><p>Applicant: '+a.name+' · Received '+a.received+' · Status: <span class="badge '+sc(a.status)+'">'+a.status+'</span></p><div class="tbl"><table><tbody><tr><th scope="row">Eligibility</th><td>'+a.elig+'</td></tr><tr><th scope="row">Existing payment</th><td>'+a.pay+'</td></tr><tr><th scope="row">Duplicate review</th><td>'+a.dup+'</td></tr></tbody></table></div>';
+  if(a.status!=="Pending"&&!S.ok){h+='<p class="err" role="alert">This application is not Pending. The decision is blocked (R2).</p>'}
+  else if(a.status==="Pending"){h+='<form onsubmit="return false"></form><fieldset><legend>Decision</legend><div class="row"><label><input type="radio" name="dec" value="Approved" '+(S.choice==="Approved"?"checked":"")+' onchange="S.choice=this.value;render()"> Approve</label><label><input type="radio" name="dec" value="Rejected" '+(S.choice==="Rejected"?"checked":"")+' onchange="S.choice=this.value;render()"> Reject</label></div>';
+   if(S.choice==="Rejected"){h+='<p><label for="rr">Rejection reason (required)</label><textarea id="rr" aria-describedby="rrerr" oninput="S.reason=this.value">'+esc(S.reason)+'</textarea></p>'}
+   h+='<div id="rrerr">'+(S.err?'<p class="err" role="alert">'+S.err+'</p>':'')+'</div><button onclick="save()">Save decision</button></fieldset>'}
+  h+=(S.ok?'<p class="ok" role="status">'+S.ok+'</p>':'')+'</div>'}
+ $("app").innerHTML=h;
+ var t=document.querySelector('[role=alert]');if(t&&S.err){var x=$("rr");if(x&&!S.reason)x.focus()}}
+function save(){var a=find(S.sel);S.ok="";
+ if(!S.choice){S.err="Select Approve or Reject. Nothing was saved.";render();return}
+ if(a.status!=="Pending"){S.err="Blocked: application is not Pending. Nothing was saved.";render();return}
+ if(S.choice==="Rejected"){var r=$("rr")?$("rr").value:S.reason;S.reason=r;
+  if(!r.trim()){S.err="Enter a rejection reason before saving. Nothing was saved (R7).";render();return}
+  a.status="Rejected";a.reason=r.trim();S.err="";S.ok="Decision saved: "+a.ref+" is now Rejected. Decision date and time: "+stamp()+". The applicant can view the reason.";render();return}
+ var miss=[];if(a.elig!=="Eligible")miss.push("eligibility is not Eligible");if(a.pay.indexOf("Verified")!==0)miss.push("existing payment is not Verified");if(a.dup==="Suspected"||a.dup==="Not Checked")miss.push("duplicate review is not cleared");
+ if(miss.length){S.err="Approval blocked: "+miss.join("; ")+". Nothing was saved. You may finish the checks or reject with a reason (R3–R5).";render();return}
+ a.status="Approved";S.err="";S.ok="Decision saved: "+a.ref+" is now Approved. Decision date and time: "+stamp()+".";render()}
+$("role").addEventListener("change",function(){render()});render();
+</script></body></html>
